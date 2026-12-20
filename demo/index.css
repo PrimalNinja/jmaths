@@ -1,0 +1,160 @@
+/* JMaths demo index - every style of demo/index.html; gs- classes are styling only */
+
+:root
+{
+	--gs-ink: #1d2a22;
+	--gs-muted: #5a6a60;
+	--gs-accent: #1f6b3a;
+	--gs-accent-soft: #e6f2ea;
+	--gs-line: #d9e2dc;
+	--gs-paper: #fbfcfb;
+}
+
+body
+{
+	margin: 0;
+	font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+	color: var(--gs-ink);
+	background: var(--gs-paper);
+	line-height: 1.5;
+}
+
+.gs-wrapper
+{
+	max-width: 1100px;
+	margin: 0 auto;
+	padding: 40px 24px 60px;
+}
+
+.gs-header
+{
+	padding-bottom: 32px;
+	border-bottom: 1px solid var(--gs-line);
+	margin-bottom: 40px;
+}
+
+.gs-header-label
+{
+	font-size: 12px;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--gs-accent);
+}
+
+.gs-title
+{
+	font-size: 44px;
+	line-height: 1.1;
+	margin: 12px 0 16px;
+	font-weight: 700;
+}
+
+.gs-title-accent
+{
+	color: var(--gs-accent);
+}
+
+.gs-tagline
+{
+	max-width: 760px;
+	color: var(--gs-muted);
+	font-size: 17px;
+	margin: 0 0 24px;
+}
+
+.gs-links
+{
+	display: flex;
+	gap: 12px;
+	flex-wrap: wrap;
+}
+
+.gs-link-button
+{
+	display: inline-block;
+	padding: 8px 16px;
+	border: 1px solid var(--gs-accent);
+	border-radius: 6px;
+	color: var(--gs-accent);
+	text-decoration: none;
+	font-size: 14px;
+}
+
+.gs-link-button:hover
+{
+	background: var(--gs-accent-soft);
+}
+
+.gs-link-button-primary
+{
+	background: var(--gs-accent);
+	color: #ffffff;
+	margin-top: 16px;
+}
+
+.gs-link-button-primary:hover
+{
+	background: #185a30;
+}
+
+.gs-section-label
+{
+	font-size: 12px;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	color: var(--gs-accent);
+	margin-bottom: 14px;
+}
+
+.gs-cards
+{
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+	gap: 20px;
+}
+
+.gs-card
+{
+	background: #ffffff;
+	border: 1px solid var(--gs-line);
+	border-left: 4px solid var(--gs-accent);
+	border-radius: 8px;
+	padding: 22px 24px;
+}
+
+.gs-card-title
+{
+	margin: 0 0 10px;
+	font-size: 20px;
+}
+
+.gs-card-text
+{
+	color: var(--gs-muted);
+	margin: 0 0 14px;
+}
+
+.gs-chips
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.gs-chip
+{
+	font-size: 12px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: var(--gs-accent-soft);
+	color: var(--gs-accent);
+}
+
+.gs-footer
+{
+	margin-top: 48px;
+	padding-top: 20px;
+	border-top: 1px solid var(--gs-line);
+	font-size: 13px;
+	color: var(--gs-muted);
+}
