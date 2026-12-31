@@ -890,6 +890,16 @@ in the label, the value used written back into the input, and a note saying what
 
 The copies in `demo/jmaths/` are copies: after a change to a library at the root, copy it there again.
 
+`demo/mlkem/mlkem.html` is the ML-KEM demonstration: the ring arithmetic of ML-KEM (FIPS 203) done as integer
+multiplication on JNumber. Every polynomial, vector and matrix is packed into one number (a coefficient per
+22-trit slot, 511 slots per polynomial block, a stride per vector index and per matrix row), so a matrix times a
+vector is one multiply and adding noise is one add: key generation, encryption and decryption are nine arithmetic
+operations, with packing and unpacking (the fold modulo x^256 + 1 and the reduction modulo 3329 are done as the
+slots are read) counted separately. A schoolbook run checks every coefficient of t, u, v and w. It is the
+arithmetic, not the standard: no SHAKE, no compression, no NTT domain, randomness from `Math.random()`. The
+folder holds its own copy of `jnumber.js` and jQuery under `3p/`; `mlkem.js` binds to `ge-` classes only and
+`mlkem.css` holds every style.
+
 ## Lint
 
 Linted with JSHint (`esversion: 5, curly, eqeqeq, plusplus, undef, unused`) and the Closure compiler at

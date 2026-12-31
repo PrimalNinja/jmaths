@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>JMaths - ML-KEM in nine operations</title>
+	<link href="mlkem.css" rel="stylesheet">
+</head>
+<body>
+<div class="ge-page gs-page">
+
+	<header class="gs-header">
+		<div class="gs-header-label">Cyborg Suite - JMaths</div>
+		<h1 class="gs-title">ML-KEM in <span class="gs-title-accent">nine</span> operations.</h1>
+		<p class="gs-tagline">
+			The public-key core of ML-KEM (FIPS 203) is polynomial arithmetic: vectors and matrices of polynomials with
+			256 coefficients each, multiplied modulo x<sup>256</sup> + 1 and modulo 3329. A textbook run of that for
+			ML-KEM-768 is about 1.5 million coefficient multiply-adds. Here every polynomial, vector and matrix is
+			packed into one integer, so a whole matrix-times-vector is one JNumber multiply and an addition of noise is
+			one JNumber add. Key generation, encryption and decryption together are nine arithmetic operations.
+			Packing and unpacking the representation is not counted; it is reads and writes of digits, and the page
+			shows that work too.
+		</p>
+		<p class="gs-tagline gs-tagline-small">
+			This is the ring arithmetic of ML-KEM done as integer multiplication, not an implementation of the standard:
+			no SHAKE, no compression, no NTT domain, and the randomness is Math.random(). The numbers that come out are
+			the numbers the standard's arithmetic produces for the same inputs, and a plain schoolbook run alongside
+			checks every one of them.
+		</p>
+	</header>
+
+	<section class="gs-section">
+		<div class="gs-section-label">01 - Run it</div>
+		<div class="gs-controls">
+			<label class="gs-label">parameter set
+				<select class="ge-k gs-select">
+					<option value="2">ML-KEM-512 (k = 2)</option>
+					<option value="3" selected>ML-KEM-768 (k = 3)</option>
+					<option value="4">ML-KEM-1024 (k = 4)</option>
+				</select>
+			</label>
+			<label class="gs-label">message (up to 32 characters; 256 bits)
+				<input class="ge-message gs-input" type="text" maxlength="32" value="nine operations, one integer">
+			</label>
+			<label class="gs-label gs-label-check">
+				<input class="ge-corrupt gs-check" type="checkbox"> add noise to the ciphertext before decrypting (up to +-300 on every coefficient of v)
+			</label>
+			<button class="ge-run gs-button">Run key generation, encryption and decryption</button>
+		</div>
+		<div class="ge-status gs-status"></div>
+	</section>
+
+	<section class="gs-section">
+		<div class="gs-section-label">02 - The round trip</div>
+		<table class="ge-roundtrip gs-table"></table>
+	</section>
+
+	<section class="gs-section">
+		<div class="gs-section-label">03 - The nine operations</div>
+		<p class="gs-text">
+			Every JNumber arithmetic operation the run performed, with the trit lengths of its operands and result and
+			the time the stage took. Packing (digits written into an integer) and unpacking (digits read back out, with
+			the fold modulo x<sup>256</sup> + 1 and the reduction modulo 3329 done on each coefficient as it is read)
+			are listed separately below: they are the representation, not the arithmetic.
+		</p>
+		<table class="ge-ledger gs-table"></table>
+		<table class="ge-counts gs-table"></table>
+	</section>
+
+	<section class="gs-section">
+		<div class="gs-section-label">04 - The whole public matrix as one integer</div>
+		<p class="gs-text">
+			The packed matrix A, one pixel per trit, 1024 trits a row: green +, red -, dark 0. Each coefficient takes 8
+			trits of a 22-trit slot, 511 slots make room for a full polynomial product, and the slot and block strides
+			are chosen so that every product the multiply forms lands in a slot of its own with no overlap.
+		</p>
+		<canvas class="ge-canvas-a gs-canvas"></canvas>
+		<p class="gs-text">The product A x s + e, the same way. The rows that matter are the ones the unpack reads: block y = k - 1 of each z.</p>
+		<canvas class="ge-canvas-t gs-canvas"></canvas>
+		<div class="ge-layout gs-layout"></div>
+	</section>
+
+	<section class="gs-section">
+		<div class="gs-section-label">05 - How the packing works</div>
+		<div class="gs-text">
+			<p>
+				A polynomial f with coefficients f<sub>0</sub> .. f<sub>255</sub> becomes the integer
+				P(f) = &Sigma; f<sub>i</sub> 3<sup>22 i</sup>: coefficient i sits in a 22-trit slot. The product of two
+				packed polynomials is the packed product polynomial, because integer multiplication is convolution of
+				digit sequences and the slots are wide enough that no column sum reaches the next slot: a sum of 256
+				products of values below 3329 is below 2.84 x 10<sup>9</sup>, and a 22-trit slot holds +-1.57 x 10<sup>10</sup>
+				in balanced ternary, enough for the k = 4 dot products as well.
+			</p>
+			<p>
+				A vector of polynomials uses a second stride: s<sub>j</sub> goes to block y = k - 1 - j and a<sub>j</sub>
+				to block y = j, 511 slots apart, so every a<sub>j</sub> s<sub>j</sub> lands in block y = k - 1 and the
+				dot product is read from that one block. A matrix uses a third stride z for its rows. One multiply then
+				gives every row's dot product at once, and the noise vector e, packed into the same blocks, is one add.
+			</p>
+			<p>
+				Reading back is the reverse: 22 trits at a time, as a JavaScript number. The fold modulo
+				x<sup>256</sup> + 1 is c<sub>i</sub> - c<sub>i + 256</sub> on two slots as they are read, and the reduction
+				modulo 3329 follows. Balanced ternary makes the negative slot values of the fold and of the noise free:
+				a digit carries its own sign, so there is no borrow and no offset.
+			</p>
+			<p>
+				Inside JNumber the multiply is schoolbook on 12-trit limbs for operands below 32 KB and a number-theoretic
+				transform above that, so for k = 3 and k = 4 the packed matrix multiply is itself an NTT, the same
+				construction ML-KEM uses, applied once to the whole matrix instead of k<sup>2</sup> times to polynomials.
+			</p>
+		</div>
+	</section>
+
+	<footer class="gs-footer">Copyright Cyborg Unicorn Pty Ltd. Released under the MIT License.</footer>
+</div>
+
+<script src="3p/jquery-3.7.1.min.js"></script>
+<script src="jnumber.js"></script>
+<script src="mlkem.js"></script>
+</body>
+</html>
